@@ -3,6 +3,7 @@ package es.ildedev.api_recetas.service;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import es.ildedev.api_recetas.dto.*;
@@ -25,6 +26,7 @@ public class RecetaServiceImpl implements RecetaService {
 	}
 
 	@Override
+	@PreAuthorize("hasRole('USER')")
 	public RecetaResponseDTO crearReceta(RecetaRequestDTO dto) {
 		Receta receta = new Receta(dto.getTitulo(), dto.getDescripcion(), dto.getIngredientes(), dto.getPasos());
 		
@@ -50,6 +52,14 @@ public class RecetaServiceImpl implements RecetaService {
 	 */
 	private RecetaResponseDTO mapToResponseDTO(Receta r) {
 		return new RecetaResponseDTO(r.getId(), r.getTitulo(), r.getDescripcion(), r.getIngredientes(), r.getPasos(), r.getFechaCreacion());
+	}
+
+	@Override
+	@PreAuthorize("hasRole('ADMIN')")
+	public void borrarReceta(Long id) {
+		Receta receta = recetaRepository.findById(id).orElseThrow(() -> new RuntimeException("Receta no encontrada"));
+		
+		recetaRepository.delete(receta);
 	}
 
 }

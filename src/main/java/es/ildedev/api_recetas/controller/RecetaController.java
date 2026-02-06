@@ -40,4 +40,11 @@ public class RecetaController {
 	public ResponseEntity<RecetaResponseDTO> obtenerPorId(@PathVariable Long id){
 		return ResponseEntity.ok(recetaService.obtnerPorId(id));
 	}
+	
+	@DeleteMapping("/{id}")
+	public ResponseEntity<Void> borrarReceta(@PathVariable Long id){
+		recetaService.borrarReceta(id);
+		
+		return ResponseEntity.noContent().build();
+	}
 }
