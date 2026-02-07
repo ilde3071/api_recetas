@@ -29,6 +29,10 @@ public class Receta {
 	
 	@Column(nullable = false, name = "fecha_creacion")
 	private LocalDateTime fechaCreacion;
+	
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "usuario_id", nullable = false)
+	private Usuario usuario;
 
 	// CONSTRUCTORS
 	// ------------
@@ -72,5 +76,28 @@ public class Receta {
 		return fechaCreacion;
 	}
 
-	
+	public Usuario getUsuario() {
+		return usuario;
+	}
+
+	public void setUsuario(Usuario usuario) {
+		this.usuario = usuario;
+	}
+
+	public void setTitulo(String titulo) {
+		this.titulo = titulo;
+	}
+
+	public void setDescripcion(String descripcion) {
+		this.descripcion = descripcion;
+	}
+
+	public void setIngredientes(String ingredientes) {
+		this.ingredientes = ingredientes;
+	}
+
+	public void setPasos(String pasos) {
+		this.pasos = pasos;
+	}
+
 }

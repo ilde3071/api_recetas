@@ -1,5 +1,8 @@
 package es.ildedev.api_recetas.entity;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import jakarta.persistence.*;
 
 @Entity
@@ -19,6 +22,9 @@ public class Usuario {
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false)
 	private Rol rol;
+	
+	@OneToMany(mappedBy = "usuario")
+	private List<Receta> recetas = new ArrayList<>();
 	
 	// CONSTRUCTORS
 	// ------------
@@ -48,6 +54,10 @@ public class Usuario {
 
 	public Rol getRol() {
 		return rol;
+	}
+
+	public List<Receta> getRecetas() {
+		return recetas;
 	}
 	
 }

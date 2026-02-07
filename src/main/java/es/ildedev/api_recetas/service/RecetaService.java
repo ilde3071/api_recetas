@@ -15,4 +15,6 @@ public interface RecetaService {
 	RecetaResponseDTO obtnerPorId(Long id);
 	
 	void borrarReceta(Long id);
+	
+	RecetaResponseDTO actualizarReceta(Long id, RecetaRequestDTO dto);
 }
