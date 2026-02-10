@@ -32,7 +32,7 @@ public class SecurityConfig {
 
         // Permitimos todo por ahora
         .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/auth/**").permitAll()
+            .requestMatchers("/auth/**", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
             .requestMatchers(HttpMethod.DELETE, "/recetas/**").hasRole("ADMIN")
             .anyRequest().authenticated()
         );

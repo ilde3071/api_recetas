@@ -1,8 +1,7 @@
 package es.ildedev.api_recetas.service;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -10,6 +9,8 @@ import org.springframework.stereotype.Service;
 import es.ildedev.api_recetas.dto.*;
 import es.ildedev.api_recetas.entity.Receta;
 import es.ildedev.api_recetas.entity.Usuario;
+import es.ildedev.api_recetas.exception.AccesoDenegadoException;
+import es.ildedev.api_recetas.exception.RecursoNoEncontradoException;
 import es.ildedev.api_recetas.repository.RecetaRepository;
 import es.ildedev.api_recetas.repository.UsuarioRepository;
 import es.ildedev.api_recetas.security.SecurityUtils;
@@ -36,7 +37,7 @@ public class RecetaServiceImpl implements RecetaService {
 	public RecetaResponseDTO crearReceta(RecetaRequestDTO dto) {
 		String username = SecurityUtils.getUsernameAutenticado();
 		
-		Usuario usuario = usuarioRepository.findByUsername(username).orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+		Usuario usuario = usuarioRepository.findByUsername(username).orElseThrow(() -> new AccesoDenegadoException("Usuario no encontrado"));
 		
 		Receta receta = new Receta(dto.getTitulo(), dto.getDescripcion(), dto.getIngredientes(), dto.getPasos());
 		
@@ -48,13 +49,13 @@ public class RecetaServiceImpl implements RecetaService {
 	}
 
 	@Override
-	public List<RecetaResponseDTO> obtenerTodas() {
-		return recetaRepository.findAll().stream().map(this::mapToResponseDTO).collect(Collectors.toList());
+	public Page<RecetaResponseDTO> obtenerTodas(Pageable pageable) {
+		return recetaRepository.findAll(pageable).map(this::mapToResponseDTO);
 	}
 
 	@Override
 	public RecetaResponseDTO obtnerPorId(Long id) {
-		Receta receta = recetaRepository.findById(id).orElseThrow(() -> new RuntimeException("Receta no encontrada"));
+		Receta receta = recetaRepository.findById(id).orElseThrow(() -> new RecursoNoEncontradoException("Receta no encontrada"));
 		
 		return mapToResponseDTO(receta);
 	}
@@ -69,7 +70,7 @@ public class RecetaServiceImpl implements RecetaService {
 	@Override
 	@PreAuthorize("hasRole('ADMIN')")
 	public void borrarReceta(Long id) {
-		Receta receta = recetaRepository.findById(id).orElseThrow(() -> new RuntimeException("Receta no encontrada"));
+		Receta receta = recetaRepository.findById(id).orElseThrow(() -> new RecursoNoEncontradoException("Receta no encontrada"));
 		
 		recetaRepository.delete(receta);
 	}
@@ -77,14 +78,14 @@ public class RecetaServiceImpl implements RecetaService {
 	@Override
 	public RecetaResponseDTO actualizarReceta(Long id, RecetaRequestDTO dto) {
 		
-		Receta receta = recetaRepository.findById(id).orElseThrow(() -> new RuntimeException("Receta no encontrada"));
+		Receta receta = recetaRepository.findById(id).orElseThrow(() -> new RecursoNoEncontradoException("Receta no encontrada"));
 		
 		String username = SecurityUtils.getUsernameAutenticado();
 		
 		boolean esAdmin = SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROL_ADMIN"));
 		
 		if(!receta.getUsuario().getUsername().equals(username) && !esAdmin) {
-			throw new RuntimeException("No puedes modificar esta receta");
+			throw new AccesoDenegadoException("No puedes modificar esta receta");
 		}
 		
 		receta.setTitulo(dto.getTitulo());

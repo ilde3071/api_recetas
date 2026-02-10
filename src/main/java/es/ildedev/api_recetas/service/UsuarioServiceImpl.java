@@ -7,6 +7,8 @@ import es.ildedev.api_recetas.dto.LoginRequestDTO;
 import es.ildedev.api_recetas.dto.RegisterRequestDTO;
 import es.ildedev.api_recetas.entity.Rol;
 import es.ildedev.api_recetas.entity.Usuario;
+import es.ildedev.api_recetas.exception.AccesoDenegadoException;
+import es.ildedev.api_recetas.exception.RecursoYaExisteException;
 import es.ildedev.api_recetas.repository.UsuarioRepository;
 import es.ildedev.api_recetas.security.JwtUtil;
 
@@ -33,7 +35,7 @@ public class UsuarioServiceImpl implements UsuarioService {
 	public void registrar(RegisterRequestDTO dto) {
 
 		if (usuarioRepository.existsByUsername(dto.getUsername())) {
-			throw new RuntimeException("El usuario ya existe");
+			throw new RecursoYaExisteException("El usuario ya existe");
 		}
 
 		String passwordEncriptada = passwordEncoder.encode(dto.getPassword());
@@ -47,10 +49,10 @@ public class UsuarioServiceImpl implements UsuarioService {
 	public String login(LoginRequestDTO dto) {
 
 		Usuario usuario = usuarioRepository.findByUsername(dto.getUsername())
-				.orElseThrow(() -> new RuntimeException("Credenciales inválidas"));
+				.orElseThrow(() -> new AccesoDenegadoException("Credenciales inválidas"));
 
 		if(!passwordEncoder.matches(dto.getPassword(), usuario.getPassword())) {
-			throw new RuntimeException("Credenciales inválidas");
+			throw new AccesoDenegadoException("Credenciales inválidas");
 		}
 		
 		return jwtUtil.generarToken(usuario.getUsername());

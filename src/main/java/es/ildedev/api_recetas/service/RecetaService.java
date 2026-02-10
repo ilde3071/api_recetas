@@ -1,6 +1,8 @@
 package es.ildedev.api_recetas.service;
 
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 import es.ildedev.api_recetas.dto.*;
 
 /**
@@ -10,7 +12,7 @@ public interface RecetaService {
 
 	RecetaResponseDTO crearReceta(RecetaRequestDTO dto);
 	
-	List<RecetaResponseDTO> obtenerTodas();
+	Page<RecetaResponseDTO> obtenerTodas(Pageable pageable);
 	
 	RecetaResponseDTO obtnerPorId(Long id);
 	
